@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>티켓 예매 대기열 - 대기실</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="glass-bg-glow secondary"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-accent"><i class="fa-solid fa-bolt"></i> QUEUE</span> FLOW
+            </div>
+            
+            <div class="header-right">
+                <!-- User Profile Badge -->
+                <div id="user-profile" class="user-badge" style="display: none;">
+                    <i class="fa-regular fa-circle-user"></i>
+                    <span id="user-display-name">불러오는 중...</span>
+                    <button id="btn-logout" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+                
+                <div id="connection-status" class="status-badge live">
+                    <span class="pulse-dot"></span>
+                    <span id="status-text">실시간 서버 연결 중</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- VIEW 1: ENTRY GATE -->
+            <section id="view-entry" class="queue-card active">
+                <div class="event-banner">
+                    <span class="category-tag">HOT EVENT</span>
+                    <h2>SUPERSONIC 2026 FESTIVAL</h2>
+                    <p class="event-details">
+                        <span class="detail-item"><i class="fa-regular fa-calendar"></i> 2026. 08. 15 ~ 17</span>
+                        <span class="detail-item"><i class="fa-solid fa-location-dot"></i> 서울 올림픽 주경기장</span>
+                    </p>
+                </div>
+                
+                <div class="card-body">
+                    <p class="welcome-text">
+                        현재 동시 접속 인원이 많아 티켓 구매 시스템 접속 대기열이 생성되었습니다. 아래 버튼을 눌러 대기 순서를 배정받아 주세요.
+                    </p>
+                    
+                    <button id="btn-join-queue" class="btn btn-primary btn-glow">
+                        <span>대기열 등록 및 줄서기</span> <i class="fa-solid fa-users-line"></i>
+                    </button>
+                </div>
+
+                <div class="card-footer">
+                    <div class="stat-box">
+                        <span class="stat-label">현재 대기자</span>
+                        <span class="stat-value" id="entry-waiting-count">1,842명</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">예상 대기 시간</span>
+                        <span class="stat-value" id="entry-estimated-time">약 3분 40초</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: WAITING ROOM -->
+            <section id="view-waiting" class="queue-card" style="display: none;">
+                <div class="card-header text-center" style="padding-top: 30px;">
+                    <div class="spinner-container">
+                        <svg class="progress-ring" width="160" height="160">
+                            <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="70" cx="80" cy="80"/>
+                            <circle id="progress-ring-circle" class="progress-ring__circle" stroke="url(#gradient)" stroke-width="8" fill="transparent" r="70" cx="80" cy="80"/>
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8a2be2" />
+                                    <stop offset="100%" stop-color="#00f2fe" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="spinner-content">
+                            <span class="spinner-percent" id="waiting-percent">0%</span>
+                            <span class="spinner-sub">완료</span>
+                        </div>
+                    </div>
+                    
+                    <h3 class="waiting-title">서비스 접속을 위해 대기 중입니다</h3>
+                    <p class="waiting-subtitle">브라우저를 닫거나 새로고침하지 마세요.</p>
+                </div>
+
+                <div class="card-body">
+                    <!-- Progress Metrics -->
+                    <div class="progress-metrics">
+                        <div class="metric">
+                            <span class="metric-label">내 대기 순서</span>
+                            <span class="metric-value highlight" id="waiting-position">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">남은 예상 시간</span>
+                            <span class="metric-value" id="waiting-timer">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar (Horizontal) -->
+                    <div class="progress-bar-container">
+                        <div id="horizontal-progress-bar" class="progress-bar-fill"></div>
+                    </div>
+
+                    <!-- Alert message box -->
+                    <div class="alert-box">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>새로고침을 할 경우 대기 번호가 초기화되어 대기 시간이 길어질 수 있습니다.</span>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="loading-tips">
+                        <i class="fa-solid fa-info-circle animate-pulse"></i>
+                        <span id="loading-tip-text">현재 순서에 맞추어 처리 중입니다. 잠시만 기다려주세요.</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="entry.js"></script>
+</body>
+</html>

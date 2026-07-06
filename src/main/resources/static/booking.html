@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPERSONIC 2026 - 티켓 예매</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 예매 페이지 전용 오버라이드 스타일 */
+        .app-container {
+            max-width: 640px; /* 예매 폼을 위해 너비를 소폭 확장 */
+        }
+        .booking-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .timer-alert {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .timer-accent {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            color: #10b981;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+        .booking-step {
+            margin-bottom: 20px;
+        }
+        .booking-step h4 {
+            font-family: var(--font-heading);
+            font-size: 0.95rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 좌석 맵 시각화 */
+        .seat-map {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 15px;
+        }
+        .seat {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .seat:hover:not(.reserved) {
+            background: var(--primary-glow);
+            border-color: var(--primary);
+            color: #fff;
+            transform: scale(1.05);
+        }
+        .seat.selected {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: var(--secondary);
+            color: #000;
+            box-shadow: 0 0 10px var(--secondary-glow);
+        }
+        .seat.reserved {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: transparent;
+            color: rgba(255, 255, 255, 0.05);
+            cursor: not-allowed;
+        }
+        .screen-indicator {
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            box-shadow: 0 4px 15px rgba(255,255,255,0.2);
+            margin: 0 auto 20px auto;
+            text-align: center;
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="glass-bg-glow secondary"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-accent"><i class="fa-solid fa-bolt"></i> QUEUE</span> FLOW
+            </div>
+            
+            <div class="header-right">
+                <div id="user-profile" class="user-badge">
+                    <i class="fa-regular fa-circle-user"></i>
+                    <span id="user-display-name">홍길동 님</span>
+                    <button id="btn-logout" title="로그아웃"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN TICKET BOOKING CARD -->
+        <main class="main-content">
+            <section class="queue-card active">
+                <div class="card-body">
+                    <div class="booking-header">
+                        <span class="category-tag">RESERVATION PANEL</span>
+                        <h2>SUPERSONIC 2026 티켓 예매</h2>
+                        <p class="welcome-text">인증이 성공적으로 완료되었습니다. 선호하는 좌석을 선택하고 결제를 진행해 주세요.</p>
+                    </div>
+
+                    <!-- Booking Session Expiry Timer -->
+                    <div class="timer-alert">
+                        <i class="fa-regular fa-clock animate-pulse"></i>
+                        <span>남은 예매 시간: </span>
+                        <span id="booking-session-timer" class="timer-accent">05:00</span>
+                    </div>
+
+                    <!-- Step 1: Date & Ticket Selection -->
+                    <div class="booking-step">
+                        <h4><i class="fa-regular fa-calendar-check"></i> 1. 관람 일정 및 수량 선택</h4>
+                        <div class="dev-form-row" style="margin-bottom: 12px;">
+                            <label style="width: 100px;">예매 일자:</label>
+                            <select id="booking-date" class="form-group" style="flex: 1; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 10px; border-radius: 8px;">
+                                <option value="2026-08-15" style="background:#111;">2026년 08월 15일 (토) - 1일권</option>
+                                <option value="2026-08-16" style="background:#111;">2026년 08월 16일 (일) - 1일권</option>
+                                <option value="2026-08-17" style="background:#111;">2026년 08월 17일 (월) - 1일권</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Seat Map (Visual) -->
+                    <div class="booking-step">
+                        <h4><i class="fa-solid fa-couch"></i> 2. 스탠딩 구역 좌석 선택</h4>
+                        <div class="screen-indicator">STAGE</div>
+                        <div class="seat-map" id="stadium-seat-map">
+                            <!-- Javascript will dynamically build 32 seats -->
+                        </div>
+                        <div style="display:flex; justify-content:space-around; font-size:0.75rem; color:var(--text-secondary);">
+                            <span><span style="display:inline-block; width:12px; height:12px; background:rgba(255,255,255,0.1); border-radius:3px; margin-right:4px; vertical-align:middle;"></span>선택 가능</span>
+                            <span><span style="display:inline-block; width:12px; height:12px; background:linear-gradient(135deg, var(--primary), var(--secondary)); border-radius:3px; margin-right:4px; vertical-align:middle;"></span>선택함</span>
+                            <span><span style="display:inline-block; width:12px; height:12px; background:rgba(255,255,255,0.02); border-radius:3px; margin-right:4px; vertical-align:middle;"></span>판매 완료</span>
+                        </div>
+                    </div>
+
+                    <!-- Ticket Reservation CTA -->
+                    <button id="btn-submit-booking" class="btn btn-success btn-glow" style="margin-top: 15px;">
+                        <span>티켓 결제 및 예약 완료</span> <i class="fa-solid fa-credit-card"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function init() {
+            // Display User Name if session storage contains user details (cosmetic only)
+            const userJson = sessionStorage.getItem("user");
+            if (userJson) {
+                const user = JSON.parse(userJson);
+                document.getElementById("user-display-name").innerText = `${user.name} 님`;
+            }
+
+            // Expiry Timer (5 minutes)
+            let timeLeft = 300;
+            const timerElement = document.getElementById("booking-session-timer");
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+                const secs = String(timeLeft % 60).padStart(2, '0');
+                timerElement.innerText = `${mins}:${secs}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("예매 가능 유효 시간이 만료되었습니다. 다시 대기열에 진입해 주세요.");
+                    sessionStorage.removeItem("user");
+                    sessionStorage.removeItem("queue_passed");
+                    window.location.href = "login";
+                }
+            }, 1000);
+
+            // Seat Map Renderer
+            const seatMap = document.getElementById("stadium-seat-map");
+            let selectedSeatNum = null;
+
+            for (let i = 1; i <= 32; i++) {
+                const seat = document.createElement("div");
+                const isReserved = Math.random() < 0.35; // Randomly reserve 35% of seats
+
+                seat.className = "seat" + (isReserved ? " reserved" : "");
+                seat.innerText = isReserved ? "❌" : i;
+                
+                if (!isReserved) {
+                    seat.addEventListener("click", () => {
+                        const previouslySelected = seatMap.querySelector(".seat.selected");
+                        if (previouslySelected) {
+                            previouslySelected.classList.remove("selected");
+                        }
+                        
+                        if (selectedSeatNum === i) {
+                            selectedSeatNum = null;
+                        } else {
+                            seat.classList.add("selected");
+                            selectedSeatNum = i;
+                        }
+                    });
+                }
+                seatMap.appendChild(seat);
+            }
+
+            // Logout (로그아웃 시 Redis 허용 상태 초기화)
+            document.getElementById("btn-logout").addEventListener("click", async () => {
+                const userJson = sessionStorage.getItem("user");
+                if (userJson) {
+                    const user = JSON.parse(userJson);
+                    try {
+                        await fetch("/api/v1/queue/clear", {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email: user.email })
+                        });
+                    } catch (e) {
+                        console.error("대기열 지우기 실패:", e);
+                    }
+                }
+                sessionStorage.removeItem("user");
+                sessionStorage.removeItem("queue_passed");
+                window.location.href = "login";
+            });
+
+            // Submit Booking (예매 완료 시 Redis 허용 상태 초기화)
+            document.getElementById("btn-submit-booking").addEventListener("click", async () => {
+                if (!selectedSeatNum) {
+                    alert("예매하실 좌석을 선택해 주세요.");
+                    return;
+                }
+                alert(`🎉 예약이 성공적으로 완료되었습니다!\n선택하신 좌석 번호: [스탠딩구역 ${selectedSeatNum}번]`);
+                
+                const userJson = sessionStorage.getItem("user");
+                if (userJson) {
+                    const user = JSON.parse(userJson);
+                    try {
+                        await fetch("/api/v1/queue/clear", {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email: user.email })
+                        });
+                    } catch (e) {
+                        console.error("대기열 지우기 실패:", e);
+                    }
+                }
+                
+                sessionStorage.removeItem("queue_passed");
+                window.location.href = "login";
+            });
+        }
+
+        // Initialize script
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>

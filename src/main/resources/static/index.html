@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>티켓 예매 대기열 시스템 (Redis Queue)</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="glass-bg-glow secondary"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-accent"><i class="fa-solid fa-bolt"></i> QUEUE</span> FLOW
+            </div>
+            
+            <div class="header-right">
+                <div id="connection-status" class="status-badge live">
+                    <span class="pulse-dot"></span>
+                    <span id="status-text">실시간 대기열 서비스</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- VIEW 0: AUTH GATE (LOGIN / SIGNUP) -->
+            <section id="view-auth" class="queue-card active">
+                <div class="auth-tabs">
+                    <button id="tab-login" class="auth-tab active">로그인</button>
+                    <button id="tab-signup" class="auth-tab">회원가입</button>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Login Form -->
+                    <form id="login-form" class="auth-form active">
+                        <p class="auth-desc">티켓 예매를 위해 회원 로그인을 진행해 주세요.</p>
+                        <div class="form-group">
+                            <label for="login-email"><i class="fa-regular fa-envelope"></i> 이메일 주소</label>
+                            <input type="email" id="login-email" placeholder="example@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password"><i class="fa-solid fa-lock"></i> 비밀번호</label>
+                            <input type="password" id="login-password" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-glow">
+                            <span>로그인 완료</span> <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </form>
+
+                    <!-- Signup Form -->
+                    <form id="signup-form" class="auth-form">
+                        <p class="auth-desc">새로운 계정을 생성하고 대기열 서비스를 이용해 보세요.</p>
+                        <div class="form-group">
+                            <label for="signup-name"><i class="fa-regular fa-user"></i> 사용자 이름</label>
+                            <input type="text" id="signup-name" placeholder="홍길동" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email"><i class="fa-regular fa-envelope"></i> 이메일 주소</label>
+                            <input type="email" id="signup-email" placeholder="example@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password"><i class="fa-solid fa-lock"></i> 비밀번호</label>
+                            <input type="password" id="signup-password" placeholder="8자 이상 입력" required minlength="8">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm"><i class="fa-solid fa-circle-check"></i> 비밀번호 확인</label>
+                            <input type="password" id="signup-confirm" placeholder="비밀번호 재입력" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-glow">
+                            <span>회원가입 및 시작</span> <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
